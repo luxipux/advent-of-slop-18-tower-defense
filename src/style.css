@@ -1,0 +1,204 @@
+:root {
+  --ink: #3a2230;
+  --linen: #f4ebdd;
+  --linen-shade: #e6d8c3;
+  --beet: #8e1b3a;
+  --mustard: #e0a526;
+  --room: #4a2a26;
+  --strip: 32px;
+  --dock-h: 116px;
+  --font: "Palatino Linotype", Palatino, "Noto Serif", "Times New Roman", serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--room);
+  color: var(--linen);
+  font-family: var(--font);
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body { position: fixed; inset: 0; width: 100%; user-select: none; -webkit-user-select: none; touch-action: none; }
+
+/* The top 32 px stay empty: the Advent badge lives there. */
+#app {
+  position: fixed;
+  inset: 0;
+  padding: calc(var(--strip) + env(safe-area-inset-top)) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.pitch { display: none; width: 300px; line-height: 1.45; }
+.pitch h1 { margin: 0 0 12px; font-size: 30px; line-height: 1.1; color: var(--linen); }
+.pitch p { margin: 0 0 12px; font-size: 16px; }
+.pitch .custom { font-style: italic; color: #e8c98a; }
+
+/* Portrait: the stage takes what the dock leaves. */
+.play {
+  --h: min(calc(100dvh - var(--strip) - var(--dock-h) - 14px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 160vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.stage {
+  position: relative;
+  height: var(--h);
+  width: calc(var(--h) * 0.625);
+  container-type: size;
+  flex: none;
+  touch-action: none;
+}
+
+.board { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+.slot {
+  position: absolute;
+  width: max(44px, 20%);
+  height: max(44px, 12.5%);
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.slot:focus-visible, .sound:focus-visible, .tower:focus-visible, .card button:focus-visible {
+  outline: 3px solid var(--mustard);
+  outline-offset: 2px;
+}
+
+.sound {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: rgba(58, 34, 48, 0.82);
+  color: var(--linen);
+  cursor: pointer;
+}
+
+.dock {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  height: var(--dock-h);
+  width: min(calc(100vw - 12px), max(calc(var(--h) * 0.625), 480px));
+}
+.tower {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  justify-items: center;
+  align-content: start;
+  gap: 1px;
+  min-width: 0;
+  padding: 4px 3px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--linen);
+  color: var(--ink);
+  font: 700 13px/1.15 var(--font);
+  cursor: pointer;
+  touch-action: none;
+  position: relative;
+}
+.tower .icon { width: 40px; height: 40px; grid-row: 1; }
+.tower .price { position: absolute; top: 3px; right: 4px; display: flex; align-items: center; font-size: 13px; color: var(--beet); }
+.tower .mini { width: 16px; height: 16px; }
+.tower .name { font-size: 14px; }
+.tower .tip { font-size: 11px; font-weight: 400; line-height: 1.2; text-align: center; }
+.dock.dim .tower { opacity: 0.75; }
+.dock.armed .tower { opacity: 1; background: #fff6dc; border-color: var(--mustard); box-shadow: 0 0 0 2px var(--ink); animation: armed 1.1s ease-in-out infinite; }
+.tower:active { transform: scale(0.97); }
+@keyframes armed { 50% { background: #ffe9a8; } }
+
+.card {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: rgba(40, 20, 28, 0.72);
+  touch-action: none;
+}
+.card[hidden] { display: none; }
+.card .inner {
+  width: 90%;
+  display: grid;
+  justify-items: center;
+  gap: 2.4cqh;
+  padding: 4cqh 4cqw;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--linen);
+  color: var(--ink);
+  text-align: center;
+}
+.card h2 { margin: 0; font-size: clamp(22px, 9.2cqw, 40px); line-height: 1.05; color: var(--beet); }
+.card .grade { margin: 0; font-size: clamp(14px, 5.2cqw, 22px); font-style: italic; font-weight: 700; }
+.card .row { width: 100%; height: auto; aspect-ratio: 480 / 44; }
+.card .left, .card .more { margin: 0; font-size: clamp(14px, 4.8cqw, 20px); font-weight: 700; }
+.card .more { color: var(--beet); }
+.card .buttons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px; }
+.card button {
+  min-width: 112px;
+  min-height: 46px;
+  padding: 8px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--beet);
+  color: var(--linen);
+  font: 700 17px/1 var(--font);
+  cursor: pointer;
+}
+.card .share { background: var(--linen); color: var(--ink); }
+.card .note { margin: 0; min-height: 1.2em; font-size: 12px; }
+
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Wide: the stage has the full height, the dock is a column on its right. */
+@media (min-aspect-ratio: 11/10) {
+  .play { flex-direction: row; align-items: center; gap: 12px; }
+  .play { --h: calc(100dvh - var(--strip) - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .dock { grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); width: 220px; height: var(--h); gap: 8px; }
+  .tower {
+    grid-template-columns: 44px 1fr;
+    grid-template-rows: auto auto;
+    justify-items: start;
+    align-content: center;
+    column-gap: 8px;
+    padding: 6px 8px;
+    text-align: left;
+  }
+  .tower .icon { grid-row: 1 / 3; width: 44px; height: 44px; align-self: center; }
+  .tower .name { align-self: end; font-size: 16px; }
+  .tower .tip { text-align: left; align-self: start; font-size: 12px; }
+  .tower .price { top: 5px; right: 8px; font-size: 14px; }
+}
+@media (min-aspect-ratio: 11/10) and (min-width: 1100px) {
+  .pitch { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock.armed .tower { animation: none; }
+  * { transition: none !important; }
+}

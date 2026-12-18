@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+# The design package, not part of the published project
+/HANDOFF.md
+/FROZEN.sha256
+/preview/
+/tools/
+/shape-sheet.png
+/mock-screens.png
+/shots/
